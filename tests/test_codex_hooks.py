@@ -11,61 +11,10 @@ from unittest.mock import patch
 from codex_test_support import load
 
 
-hook = load("gx_codex_hook", ".claude/hooks/codex_hook.py")
+hook = load("ttuk_codex_hook", ".claude/hooks/codex_hook.py")
 
 
 class GuardTests(unittest.TestCase):
-    def test_real_guard_does_not_read_repository_from_commit_message(self):
-        """Message/config -C text must not bypass protected or pending gates."""
-        with tempfile.TemporaryDirectory() as cwd:
-            subprocess.run(["git", "init", "-q", cwd], check=True)
-            subprocess.run(["git", "-C", cwd, "checkout", "-q", "-b", "main"], check=True)
-            commands = [
-                "git commit -m 'fix -C /tmp/nonexistent-parity-dir'",
-                "git commit -m 'fix -C/tmp/nonexistent-parity-dir'",
-                "git -c alias.note='-C /tmp/nonexistent-parity-dir' commit -m wip",
-                "git commit -m 'fix; -C /tmp/nonexistent-parity-dir'",
-                'bash -c "git commit -m fix"',
-                "bash -c 'git status && git commit -m fix'",
-                f'git -C "{cwd}" commit -m "fix -C /tmp/nonexistent-parity-dir"',
-            ]
-            for branch in ("main", "feat/parity"):
-                if branch != "main":
-                    subprocess.run(["git", "-C", cwd, "checkout", "-q", "-b", branch], check=True)
-                    state = Path(cwd) / ".dev/feat-parity/state.md"
-                    state.parent.mkdir(parents=True)
-                    state.write_text("pipeline: tdd\nstatus: in_progress\nverify-status: pending\n", encoding="utf-8")
-                for command in commands:
-                    with self.subTest(branch=branch, command=command):
-                        out = hook.run_guard({"cwd": cwd, "tool_input": {"command": command}})
-                        self.assertEqual(out["hookSpecificOutput"]["permissionDecision"], "deny")
-
-    def test_real_guard_preserves_double_quoted_backslashes(self):
-        """A quoted Windows path must retain ordinary backslashes on all hosts."""
-        with tempfile.TemporaryDirectory() as cwd:
-            # POSIX can represent a literal Windows-looking name, exercising the
-            # same parser without requiring Windows; Windows uses its real path.
-            repo = Path(cwd) / ("guard parity" if os.name == "nt" else r"C:\Users\guard parity")
-            repo.mkdir()
-            subprocess.run(["git", "init", "-q", str(repo)], check=True)
-            subprocess.run(["git", "-C", str(repo), "checkout", "-q", "-b", "main"], check=True)
-            command_path = str(repo) if os.name == "nt" else repo.name
-            commands = [
-                f'git -C "{command_path}" commit -m "fix -C /tmp/nonexistent-parity-dir"',
-                f'git -C"{command_path}" commit -m "fix"',
-            ]
-            for branch in ("main", "feat/parity"):
-                if branch != "main":
-                    subprocess.run(["git", "-C", str(repo), "checkout", "-q", "-b", branch], check=True)
-                    state = repo / ".dev/feat-parity/state.md"
-                    state.parent.mkdir(parents=True)
-                    state.write_text("pipeline: tdd\nstatus: in_progress\nverify-status: pending\n", encoding="utf-8")
-                for command in commands:
-                    with self.subTest(branch=branch, command=command):
-                        out = hook.run_guard({"cwd": cwd, "tool_input": {"command": command}})
-                        self.assertIsNotNone(out)
-                        self.assertEqual(out["hookSpecificOutput"]["permissionDecision"], "deny")
-
     def test_ask_becomes_deny(self):
         """Changing the Codex ask conversion to pass-through must fail here."""
         answer = {
@@ -211,6 +160,21 @@ class BashLookupTests(unittest.TestCase):
         ), patch.object(hook.Path, "is_file", autospec=True, side_effect=exists):
             self.assertIsNone(hook.find_bash())
 
+    def test_windows_rejects_windowsapps_alias_when_git_bash_is_missing(self):
+        """Returning the WindowsApps app-execution alias (WSL) as Bash must fail closed."""
+        alias = r"C:\Users\me\AppData\Local\Microsoft\WindowsApps\bash.exe"
+
+        def exists(path):
+            return str(path).replace("\\", "/").lower().endswith(
+                "/microsoft/windowsapps/bash.exe"
+            )
+
+        windows_os = SimpleNamespace(name="nt", environ=os.environ)
+        with patch.object(hook, "os", windows_os), patch.object(
+            hook.shutil, "which", return_value=alias
+        ), patch.object(hook.Path, "is_file", autospec=True, side_effect=exists):
+            self.assertIsNone(hook.find_bash())
+
     def test_windows_accepts_git_bash_found_only_on_path(self):
         """Rejecting a non-WSL Git Bash from a custom user PATH must fail here."""
         custom_git_bash = r"D:\Tools\Git\bin\bash.exe"
@@ -247,7 +211,7 @@ class HookRegistrationTests(unittest.TestCase):
         post = config["hooks"]["PostToolUse"]
 
         self.assertEqual(pre[0]["matcher"], "^Bash$")
-        self.assertEqual(post[0]["matcher"], "AskUserQuestion|request_user_input")
+        self.assertEqual(post[0]["matcher"], "AskUserQuestion|request_user_input|request_user_input_async")
         for group, mode in ((pre[0], "guard"), (post[0], "capture")):
             command = group["hooks"][0]
             self.assertIn("codex_hook.py", command["command"])

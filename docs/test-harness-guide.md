@@ -1,13 +1,13 @@
-> Ttuk Ttak 2.0.0 활성 가이드입니다. 과거 버전 번호는 upstream 설계 이력을 가리킵니다. 현재 설치·검증은 [이식 보고서](migration-2.0.0.md)를 참고하세요.
-
 # 테스트 하네스 구축 가이드
 
-tdd는 **호스트에서 실행 가능한 테스트**가 있어야 동작한다 (RGR 사이클·verify 게이트가 테스트를 직접 실행한다). 테스트 프레임워크가 없는 프로젝트는 이 가이드로 하네스를 먼저 구축한다.
+tdd는 **호스트에서 실행 가능한 테스트**가 있어야 동작한다 (실패 테스트 확인과 verify 검증이 테스트를 직접 실행한다). 테스트 프레임워크가 없는 프로젝트는 이 가이드로 하네스를 먼저 구축한다.
+
+진행 중인 tdd 작업이 하네스 부재로 멈췄다면 하네스 구축은 그 작업 밖에서 한다. 이 가이드로 러너를 준비한 뒤 `/ttuk-ttak:work 아까 하던 작업 이어서 해줘`(또는 `/ttuk-ttak:tdd --resume`)로 작업 기록을 읽어 멈춘 곳부터 이어간다.
 
 ## 공통 원칙
 
 1. **호스트 실행 가능**: 테스트는 개발 PC에서 `1개 명령`으로 실행되고 exit code로 성패를 반환해야 한다.
-2. **1개 명령**: 구축 후 `.claude/config.json`의 `projectTypes.{타입}.test`에 그 명령을 등록한다 (`/ttuk-ttak:setup`의 "프로젝트 타입 등록").
+2. **1개 명령**: 그 명령을 빌드 파일(`package.json`의 `test` 스크립트 등)이나 프로젝트 `CLAUDE.md`에 둔다. 첫 검증 때 verify가 찾아 실행하고, 실제로 동작하면 `.claude/config.json`의 `projectTypes.{타입}.test`에 저장한다. 미리 직접 등록하려면 `/ttuk-ttak:setup`의 "프로젝트 타입 등록"을 쓴다.
 3. **실패 메시지**: 실패 시 어떤 assertion이 왜 실패했는지 출력되어야 RGR의 RED 확인이 성립한다.
 
 ## C 프로젝트
@@ -54,7 +54,7 @@ test: $(TEST_SRCS) $(SRCS_UNDER_TEST)
 2. **로직은 순수 C로**: 비즈니스/프로토콜 로직 모듈은 HAL 헤더에만 의존하게 한다 — 이 모듈들이 tdd RGR의 대상이다.
 3. **두 빌드 타깃**: `make`(크로스, 타깃 펌웨어)와 `make test`(호스트, 로직+스텁)를 분리한다.
 
-test-architect가 testability를 평가할 때 이 구조(HAL 추출·듀얼 타깃)를 기준으로 재설계를 권고할 수 있다.
+설계 비판(design-critic)이나 독립 리뷰(reviewer)는 테스트하기 어려운 구조를 만나면 이 구조(HAL 추출·듀얼 타깃)를 기준으로 재설계를 권고할 수 있다.
 
 ## JS/TS 프론트엔드
 
@@ -66,7 +66,7 @@ test-architect가 testability를 평가할 때 이 구조(HAL 추출·듀얼 타
 pnpm add -D vitest            # npm이면 npm i -D vitest
 ```
 
-`package.json`에 스크립트를 추가한다. setup이 등록할 test 명령이 이것이다.
+`package.json`에 스크립트를 추가한다. verify가 찾아 실행하고 저장할 test 명령이 이것이다.
 
 ```json
 "scripts": { "test": "vitest run" }
@@ -98,7 +98,12 @@ it('천단위_구분기호를_넣는다', () => {
 
 ### 모노레포라면
 
-프론트가 하위 디렉토리에 있으면 저장소 루트에서 도는 명령으로 등록한다 (`pnpm --dir frontend test`). `cd frontend && ...` 형태는 권한 prefix와 매칭되지 않아 실행마다 프롬프트가 뜬다. 백엔드와 함께 등록하는 복합 타입 구성은 `setup/references/project-type-hints.md`의 "복합 타입" 절을 따른다.
+프론트가 하위 디렉토리에 있으면 두 방법 중 하나로 등록한다.
+
+- **하위 디렉토리 타입**: `detect`에 경로를 적는다 (`"detect": ["frontend/package.json"]`, `"test": "pnpm test"`). `/`가 들어간 detect는 저장소 상대 경로로 찾고, 명령은 찾은 파일의 디렉토리(`frontend`)에서 실행된다. 관련 테스트만 고를 수 있어 큰 저장소에 유리하다. 같은 디렉토리로 들어가는 앞의 `cd frontend &&`는 테스트 선택 helper가 벗겨 내지만, 다른 디렉토리로 가는 `cd`는 config 오류다.
+- **루트 명령**: 저장소 루트에서 도는 명령으로 등록한다 (`pnpm --dir frontend test`). `cd frontend && ...` 형태는 권한 prefix와 매칭되지 않아 실행마다 프롬프트가 뜬다.
+
+`/ttuk-ttak:setup`으로 직접 등록하면 등록 직후 이 타입이 실제로 감지되는지 확인하고, 감지되지 않으면 원인과 config 수정안을 보여준다. 백엔드와 함께 등록하는 복합 타입 구성은 `setup/references/project-type-hints.md`의 "복합 타입" 절을 따른다.
 
 ### UI 테스트를 쓸 때
 
@@ -112,6 +117,6 @@ it('천단위_구분기호를_넣는다', () => {
 
 ## 구축 후
 
-1. `/ttuk-ttak:setup` 실행 → "프로젝트 타입 등록"에서 test 명령 등록 + 권한 추가.
-2. 샘플 테스트 1개가 통과하는지 확인 (`0 failures`).
-3. 이후 `/ttuk-ttak:tdd {요청}`으로 TDD 파이프라인 진입.
+1. 샘플 테스트 1개가 통과하는지 확인 (`0 failures`).
+2. 이후 `/ttuk-ttak:work {요청}`으로 개발을 시작한다. 첫 검증 때 test 명령을 찾아 `.claude/config.json`에 저장한다. TDD를 명시해 바로 실행하려면 `/ttuk-ttak:tdd {요청}`을 쓴다.
+3. (선택) Claude Code에서 테스트 명령마다 권한 확인이 뜨지 않게 하려면 `/ttuk-ttak:setup`의 "프로젝트 타입 등록"에서 명령과 실행 허용을 한 번에 등록한다.

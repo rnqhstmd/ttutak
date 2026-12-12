@@ -195,7 +195,7 @@ git config user.name 'GX Smoke'
 - [ ] **Step 2: Git source plugin을 깨끗하게 설치한다**
 
 ```powershell
-codex.cmd plugin marketplace add bs-koo/oh-my-gx --ref release/core-skills-hardening
+codex.cmd plugin marketplace add oh-my-gx --ref release/core-skills-hardening
 codex.cmd plugin add oh-my-gx@oh-my-gx
 codex.cmd plugin list --json
 ```

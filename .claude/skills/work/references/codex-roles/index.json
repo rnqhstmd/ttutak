@@ -1,0 +1,92 @@
+{
+  "architect": {
+    "file": "architect.md",
+    "tier": "high",
+    "tools": [
+      "Read",
+      "Glob",
+      "Grep"
+    ]
+  },
+  "design-critic": {
+    "file": "design-critic.md",
+    "tier": "high",
+    "tools": [
+      "Read",
+      "Glob",
+      "Grep"
+    ]
+  },
+  "humanizer-fidelity": {
+    "file": "humanizer-fidelity.md",
+    "tier": "high",
+    "tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Write"
+    ]
+  },
+  "humanizer-naturalness": {
+    "file": "humanizer-naturalness.md",
+    "tier": "high",
+    "tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Write"
+    ]
+  },
+  "implementer": {
+    "file": "implementer.md",
+    "tier": "high",
+    "tools": [
+      "Read",
+      "Write",
+      "Edit",
+      "Glob",
+      "Grep",
+      "Bash"
+    ]
+  },
+  "red-writer": {
+    "file": "red-writer.md",
+    "tier": "high",
+    "tools": [
+      "Read",
+      "Write",
+      "Edit",
+      "Glob",
+      "Grep",
+      "Bash"
+    ]
+  },
+  "researcher": {
+    "file": "researcher.md",
+    "tier": "high",
+    "tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Bash"
+    ]
+  },
+  "reviewer": {
+    "file": "reviewer.md",
+    "tier": "high",
+    "tools": [
+      "Read",
+      "Glob",
+      "Grep"
+    ]
+  },
+  "security-auditor": {
+    "file": "security-auditor.md",
+    "tier": "high",
+    "tools": [
+      "Read",
+      "Glob",
+      "Grep"
+    ]
+  }
+}

@@ -43,7 +43,8 @@ def find_bash():
 
     for path in candidates:
         normalized = str(path).replace("\\", "/").lower() if path else ""
-        if normalized.endswith("/windows/system32/bash.exe"):
+        # System32\bash.exe와 WindowsApps\bash.exe(앱 실행 별칭)는 WSL을 띄운다 — run-hook.cmd와 같은 제외 규칙.
+        if normalized.endswith(("/windows/system32/bash.exe", "/microsoft/windowsapps/bash.exe")):
             continue
         if path and Path(path).is_file():
             return path
@@ -55,11 +56,14 @@ def run_guard(payload: dict, *, bash: str | None = None) -> dict | None:
         return deny("Ttuk Ttak 훅 입력이 객체가 아닙니다.")
     executable = bash or find_bash()
     if not executable:
-        return deny("GX 가드를 실행할 Bash를 찾지 못했습니다.")
+        return deny("Ttuk Ttak 가드를 실행할 Bash를 찾지 못했습니다.")
     cwd = payload.get("cwd")
     if not isinstance(cwd, str) or not Path(cwd).is_absolute() or not Path(cwd).is_dir():
         return deny("Ttuk Ttak 훅의 작업 경로가 유효하지 않습니다.")
 
+    # Claude Code의 G3 확인 생략(bypassPermissions·베이스 병합 커밋)은 Codex에 적용하지 않는다.
+    # Codex는 verify 미통과 커밋을 차단한다(ask → deny). 훅은 TTUK_HOOK_HARNESS=codex면 병합 완화도 끈다.
+    payload = {key: value for key, value in payload.items() if key != "permission_mode"}
     try:
         proc = subprocess.run(
             [executable, str(HERE / "pre-tool-guard.sh")],
@@ -68,10 +72,11 @@ def run_guard(payload: dict, *, bash: str | None = None) -> dict | None:
             encoding="utf-8",
             capture_output=True,
             cwd=cwd,
+            env={**os.environ, "TTUK_HOOK_HARNESS": "codex"},
             timeout=30,
         )
         if proc.returncode:
-            return deny("GX 가드 실행 실패: " + proc.stderr[-500:])
+            return deny("Ttuk Ttak 가드 실행 실패: " + proc.stderr[-500:])
         if not proc.stdout.strip():
             return None
         result = json.loads(proc.stdout)
@@ -79,10 +84,10 @@ def run_guard(payload: dict, *, bash: str | None = None) -> dict | None:
         if output["permissionDecision"] == "ask":
             output["permissionDecision"] = "deny"
         if output["permissionDecision"] not in ("allow", "deny"):
-            return deny("GX 가드가 지원하지 않는 판정을 반환했습니다.")
+            return deny("Ttuk Ttak 가드가 지원하지 않는 판정을 반환했습니다.")
         return result
     except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
-        return deny("GX 가드 오류: " + str(exc))
+        return deny("Ttuk Ttak 가드 오류: " + str(exc))
 
 
 def main():

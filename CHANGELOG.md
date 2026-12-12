@@ -1,16 +1,39 @@
 # Changelog
 
+## v4.1.0 (2026-12-12) — oh-my-gx v4.1.0 소스로 전면 교체
+
+oh-my-gx v4.1.0(커밋 `83e5116`)의 전체 소스로 기존 뚝딱 소스를 교체했다. 문서와 코드가 원본의 버전 번호(v3.x·v4.x)를 전제로 설명하므로 번호도 4.1.0으로 맞췄고, 3.x는 건너뛴다.
+
+### 호환성 변경
+
+- 스킬이 18개에서 13개로 바뀌었다.
+  - 삭제: `dev`, `ralph`, `ralph-iterate`, `cross-review`, `red`, `green`, `refactor`, `test`
+  - 추가: `work`(개발 요청의 기본 진입점), `edge-cases`, `visualize`
+  - 교체: `commit`, `context`, `humanizer`, `lens`, `pull-request`, `research`, `setup`, `tdd`, `tech-debt`, `verify`
+- `dev`로 하던 개발은 `work`나 `tdd`로, `cross-review`는 `edge-cases`로 요청한다. 무인 반복(`--ralph`)은 지원하지 않는다.
+- 역할 에이전트가 17개에서 9개로 줄었다(architect, design-critic, humanizer-fidelity, humanizer-naturalness, implementer, red-writer, researcher, reviewer, security-auditor).
+- 뚝딱에만 있던 Slack 알림, 세분화한 민감 파일 패턴, `tools/bump-version.sh`를 없앴다. 알림은 Google Chat만 지원한다. 민감 파일 패턴은 원본의 넓은 패턴(`credentials*`, `*secret*` 등)을 쓰므로 `secret-service.ts` 같은 일반 소스도 커밋에서 빠질 수 있다. 필요하면 프로젝트 `.claude/config.json`의 `sensitiveFilePatterns`를 조정한다.
+- 2.0.0의 `dev`·`ralph`로 진행 중이던 `.dev/` 작업은 자동으로 이어가지 않는다. 기록은 지우지 않고 새 범위로 시작하도록 안내한다.
+
+### 원본과 다른 점
+
+- 플러그인 이름은 `ttuk-ttak`을 유지하고 스킬 이름에서 `gx-` 접두어를 뗐다(`/ttuk-ttak:work`, `/ttuk-ttak:tdd`). 작업 기록의 `pipeline` 값도 2.0.0과 같은 `tdd`다. 스크립트·테스트·문서 파일 이름에서도 접두어를 뗐고(`scripts/work.py`, `scripts/verify-target.py`), CSS 클래스·문서 표식·환경변수처럼 떼면 다른 이름과 부딪히는 것은 `ttuk-`·`TTUK_`로 바꿨다. 2.0.0이 `context/*/status.md`에 남긴 `gx-sync` 표식은 계속 읽는다. `docs/superpowers`·`docs/reports`·`docs/specs`·`.dev`·발표 자료의 과거 기록은 원본 그대로다.
+- 커밋 전 훅과 정합성 린트가 macOS 기본 bash 3.2에서 실행 중 멈추던 문제를 고쳤다. 원본 훅은 bash 4 문법(`${변수,,}`)을 써서 macOS에서 보호 브랜치 커밋·강제 푸시를 막지 못했다.
+- `--ralph` 지원 중단 안내는 `/ralph`처럼 명령으로 쓴 요청에만 나온다. 접두어를 떼면서 일반 단어 `ralph`까지 막히는 것을 피했다.
+
+---
+
 ## v2.0.0 (2026-10-11) — Ttuk Ttak 이름 변경 + upstream v1.33.0 통합
 
 ### Changed
 - 표시 이름을 **Ttuk Ttak · 뚝딱**, 플러그인·마켓플레이스·명령 네임스페이스를 `ttuk-ttak`으로 변경. 저장소는 `rnqhstmd/ttutak` 유지.
-- [oh-my-gx v1.33.0](https://github.com/bs-koo/oh-my-gx/releases/tag/v1.33.0), 커밋 `e807c65` 기준으로 스킬·에이전트·하네스·훅·회귀 검사를 통합.
+- oh-my-gx v1.33.0, 커밋 `e807c65` 기준으로 스킬·에이전트·하네스·훅·회귀 검사를 통합.
 - TDD, RED/GREEN/REFACTOR, verify, Ralph와 Codex 역할·설정·훅 어댑터를 제공.
 - 기존 `test` 스킬, Slack 알림, 민감 파일 오탐 방지, 릴리스 버전 일치 검사를 보존.
 - 설치·사용 문서와 홈페이지를 새 브랜드로 갱신. 기존 설치는 구형 플러그인을 제거한 후 이전.
 
 ### Validation
-- 현재 버전의 검증 범위는 [이식 보고서](docs/migration-2.0.0.md)에 기록. upstream 과거 보고서는 원본 출처를 보존하며 이 버전의 검증으로 간주하지 않음.
+- 현재 버전의 검증 범위는 [이식 보고서](https://github.com/rnqhstmd/ttutak/blob/v2.0.0/docs/migration-2.0.0.md)에 기록. upstream 과거 보고서는 원본 출처를 보존하며 이 버전의 검증으로 간주하지 않음.
 
 ---
 

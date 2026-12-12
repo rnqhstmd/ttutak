@@ -6,38 +6,25 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNTIME = ROOT / ".claude/skills/dev/references/codex-runtime.md"
+RUNTIME = ROOT / ".claude/skills/work/references/codex-runtime.md"
 SKILLS = (
     ROOT / ".claude/skills/context/SKILL.md",
-    ROOT / ".claude/skills/dev/SKILL.md",
-    ROOT / ".claude/skills/tdd/SKILL.md",
 )
-PHASES = tuple((ROOT / f".claude/skills/{skill}/phases").glob("*.md") for skill in ("dev", "tdd"))
-PHASES = tuple(path for group in PHASES for path in group)
 INPUT_LABEL = re.compile(
     r"label:\s*[\"'](?:Other(?:로 입력)?|직접 입력|답변 입력|주제 입력)[\"']"
 )
 
 
 def skill_text(path: Path) -> str:
-    if path not in SKILLS:
-        return path.read_text(encoding="utf-8")
     directory = path.parent
-    if path == SKILLS[0]:
-        ordered = (
-            path,
-            directory / "modes/create.md",
-            directory / "modes/from-document.md",
-            directory / "modes/update.md",
-            directory / "modes/sync.md",
-        )
-    else:
-        ordered = (
-            path,
-            directory / "references/intent-routing.md",
-            directory / "references/pipeline-state.md",
-            directory / "references/interaction-contract.md",
-        )
+    ordered = (
+        path,
+        directory / "modes/create.md",
+        directory / "modes/from-document.md",
+        directory / "modes/update.md",
+        directory / "modes/sync.md",
+        directory / "modes/plan.md",
+    )
     return "\n".join(part.read_text(encoding="utf-8") for part in ordered)
 
 
@@ -118,11 +105,10 @@ class CodexQuestionContractTests(unittest.TestCase):
                 self.assertIn("(Recommended)", text)
 
     def test_static_examples_have_valid_question_and_option_counts(self):
-        for path in (*SKILLS, *PHASES):
+        for path in SKILLS:
             examples = list(static_question_shapes(skill_text(path)))
             with self.subTest(path=path):
-                if path in SKILLS:
-                    self.assertGreater(len(examples), 0)
+                self.assertGreater(len(examples), 0)
                 for questions, options in examples:
                     validate_question_shape(questions, options)
 
@@ -136,53 +122,25 @@ class CodexQuestionContractTests(unittest.TestCase):
 
     def test_context_correction_choice_waits_for_follow_up_answer(self):
         text = skill_text(SKILLS[0])
-        align = text.split("3. 모든 프레임이 해소되면", 1)[1].split("**모호함 판단 기준**", 1)[0]
-        self.assertIn('"수정 필요" 선택 시', align)
-        self.assertIn("후속 질문", align)
-        self.assertIn("async", align)
-        self.assertIn("자연어", align)
-        self.assertIn("원 질문 UI Other", align)
-        self.assertLess(align.index("답변을 기다린 뒤"), align.index("패턴을 파싱"))
-        self.assertNotIn("선택 후 UI Other에", align)
+        contract = (ROOT / ".claude/skills/context/references/intake.md").read_text(encoding="utf-8")
+        self.assertIn("필요한 변경·제거·계획 승인은", text)
+        self.assertIn("질문은 독립적인 항목을 최대 3개씩 묶는다", contract)
+        self.assertIn("실제 응답을 기다린다", contract)
+        self.assertIn("다섯 사실 전체를 다시 보여주고 align 승인을 받지 않는다", contract)
 
     def test_real_choices_do_not_claim_same_question_other_input(self):
-        for path in (*SKILLS, *PHASES):
+        for path in SKILLS:
             text = skill_text(path)
             with self.subTest(path=path):
                 match = re.search(r'(?m)^\s*\{\s*label:[^\n]*description:\s*"Other로', text)
                 self.assertIsNone(match, f"{path}: {match.group(0) if match else ''}")
-
-    def test_phase_correction_waits_before_applying_text(self):
-        paths = (
-            "dev/phase-requirements.md", "dev/phase-design.md",
-            "dev/phase-core.md", "dev/phase-implement.md",
-            "tdd/phase-requirements.md", "tdd/phase-design.md",
-            "tdd/phase-implement.md",
-        )
-        for name in paths:
-            text = (ROOT / ".claude/skills" / name.replace("/", "/phases/", 1)).read_text(encoding="utf-8")
-            with self.subTest(phase=name):
-                self.assertIn("수정 선택 시 별도 후속 질문", text)
-                self.assertIn("실제 수정 답변을 기다린 뒤", text)
-                self.assertIn("원 질문 UI Other", text)
-                self.assertLess(text.index("실제 수정 답변을 기다린 뒤"), text.index("수정 내용을 반영"))
-
-    def test_dynamic_resume_and_task_routes_keep_all_candidates(self):
-        setup = (ROOT / ".claude/skills/dev/phases/phase-setup.md").read_text(encoding="utf-8")
-        self.assertIn("후보를 잃지 않도록", setup)
-        self.assertIn("2~3개", setup)
-        self.assertIn("다음 후보", setup)
-        implement = (ROOT / ".claude/skills/tdd/phases/phase-implement.md").read_text(encoding="utf-8")
-        for route in ("AC 묶어서 재분해", "작업 계획으로 분할", "무인 루프로 전환", "그대로 진행"):
-            self.assertIn(route, implement)
-        self.assertIn("두 단계", implement)
 
     def test_smoke_contract_checks_question_shape(self):
         text = (ROOT / "tests/codex-smoke.md").read_text(encoding="utf-8")
         row = next((line for line in text.splitlines() if line.startswith("| Q2 |")), None)
         self.assertIsNotNone(row)
         for phrase in (
-            "context", "개방형", "dev", "모드·프로파일",
+            "context", "개방형", "work", "종료점 선택",
             "stable snake_case id", "질문 3개 이하", "선택지 3개 이하",
             "명시적 Other option 0개", "UI Other", "같은 id", "decision capture",
             "미실행",

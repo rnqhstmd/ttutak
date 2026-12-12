@@ -17,7 +17,7 @@ HELPER = ROOT / 'scripts/codex-fingerprint.py'
 
 class FingerprintTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix='gx fingerprint 한글 ')
+        self.temp = tempfile.TemporaryDirectory(prefix='ttuk fingerprint 한글 ')
         self.addCleanup(self.temp.cleanup)
         self.parent = Path(self.temp.name)
         self.cwd = self.parent / 'project with spaces 한글'
@@ -25,8 +25,8 @@ class FingerprintTests(unittest.TestCase):
         self.env = os.environ.copy()
         self.env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')
         self.git(self.cwd, 'init', '-q', '-b', 'feat/t')
-        self.git(self.cwd, 'config', 'user.email', 'gx@test.invalid')
-        self.git(self.cwd, 'config', 'user.name', 'GX fixture')
+        self.git(self.cwd, 'config', 'user.email', 'ttuk@test.invalid')
+        self.git(self.cwd, 'config', 'user.name', 'Ttuk Ttak fixture')
         (self.cwd / 'tracked.txt').write_text('base\n', encoding='utf-8')
         (self.cwd / '.dev').mkdir()
         (self.cwd / '.dev/state.md').write_text('state: old\n', encoding='utf-8')
@@ -81,8 +81,10 @@ class FingerprintTests(unittest.TestCase):
     def test_dev_and_staging_do_not_change_fingerprint_but_code_does(self):
         first = self.invoke()
         self.assertEqual(first.returncode, 0, first.stderr)
+        self.git(self.cwd, 'add', '.dev/state.md')
         (self.cwd / '.dev/state.md').write_text('state: third\n', encoding='utf-8')
         self.assertEqual(self.invoke().stdout, first.stdout)
+        self.assertEqual(self.git(self.cwd, 'show', ':.dev/state.md'), 'state: new')
         self.git(self.cwd, 'add', '.claude/config.json')
         self.assertEqual(self.invoke().stdout, first.stdout)
         (self.cwd / '.claude/config.json').write_text('{"vcs":"svn"}\n', encoding='utf-8')

@@ -1,33 +1,65 @@
-# tdd 유지보수 노트 — 의도적 중복 목록
+# tdd 유지보수 노트
 
-아래는 무엇이 어디에 중복돼 있고 무엇이 SSOT인지의 목록이다. 스킬·phase·에이전트 정의를 **수정할 때** 읽는다. 파이프라인 실행 중에는 읽지 않는다.
+실행 중에는 이 문서를 읽지 않는다. 개발 흐름 스킬의 지시문을 고칠 때 읽는다.
 
-**드리프트 주의**: 아래 정의들이 여러 파일에 **의도적으로 중복**되어 있다(에이전트 자기완결성·라우팅 강제력 목적 — 단일 출처화하면 에이전트/프롬프트가 정의를 못 받아 라우팅이 깨진다). 한쪽을 수정하면 나머지도 함께 갱신해 어긋나지 않게 한다.
-이 중 기계 검증 가능한 불변식(refactor 금지 목록 3파일 일치, green 재호출 상한, 프로젝트 루트 전달, verify 판별식 키, 디스패치 이름↔agents/ 대조)은 `scripts/lint-consistency.sh`가 CI(`.github/workflows/lint.yml`)에서 자동 검사한다. 나머지는 여전히 수동 동기화 대상이다.
-- **메인 지시문 모듈 경계**: dev·tdd는 각자의 `references/intent-routing.md`(인자·모드·플래그 충돌), `references/pipeline-state.md`(코드 맵·공유 규칙·state·gate), `references/interaction-contract.md`(질문 변환·에러 처리)를 필수 실행 계약으로 읽는다. 각 SKILL.md는 Agent/Phase 실행 순서와 안전 게이트를 소유한다. 이동한 문구를 수정할 때는 해당 소유 파일과 `scripts/lint-consistency.sh`의 명시적 계약 bundle을 함께 갱신한다. TDD 전용 verify 지문·`test-file-hash`·RGR 재개 규칙은 tdd의 `pipeline-state.md`에만 둔다.
-- **디스패치 프롬프트**(red-writer/implementer — green/refactor 트리오는 단독 스킬 전용): phase-implement.md(Step 2-R/2-I)와 각 보조 스킬(red/green/refactor) SKILL.md에 정의. phase-review Step 4b는 implementer 정리 모드를 디스패치한다.
-- **세션 IMPLEMENT 계약**(절대 규칙 5항·수행 불가능한 정리 5항·report 형식 5절): phase-implement.md Step 2-I "세션 IMPLEMENT 절차" ↔ `agents/implementer.md`(`--isolated`·fix 4~5·ralph 경로에서 디스패치되는 절대 규칙·REFACTOR 범위·report 파일 형식)에 중복. 린트 [3/36]이 금지 5항목을 양쪽에서 검사하고, [33/36]이 절차 블록 존재를 검사한다.
-- **태스크 리뷰 프롬프트·재리뷰 계약**: phase-implement.md Step 2-V의 reviewer 디스패치 프롬프트(Iron Law·커버리지·불신뢰 문단은 phase-review Task A의 **축약본** — 핵심 문장 `NO QUALITY VERDICT UNTIL SPEC VERDICT IS RENDERED`·`발견 단계의 목표는 커버리지다`는 동일) ↔ `agents/reviewer.md` "태스크 범위 모드" 절(재리뷰 판정 표 형식이 SSOT) ↔ phase-review Task A의 `[태스크 리뷰 유예 Minor]` 절(소비)에 중복. 린트 [34/36]가 세 곳과 핵심 문장 2개·절 순서를 검사한다.
-- **마커 분류**(`[동작결함]`/`[동작불변]`): `agents/reviewer.md`가 SSOT이며, phase-review의 Task A 프롬프트·Step 4.4 의사코드에 라우팅 강제를 위해 재명시된다.
-- **기계 판정 블록**(`spec_verdict`/`quality_verdict`/`security_verdict` YAML): spec·quality는 `agents/reviewer.md`가 SSOT이며 phase-review 프롬프트에 재명시. security는 공유 에이전트(dev·lens 등도 호출)라 **phase-review Task B 프롬프트가 producer**이고 에이전트 정의는 무수정. 소비는 Step 4.0/SPEC FAIL 처리 (블록 우선 → 산문 폴백 → 상충 시 보수적 판정). 개별 항목 라우팅 마커는 기존 산문 계약 유지. 린트가 쌍 존재를 검사. security는 여기에 더해 **블록·산문 집계가 모두 부재하면 재호출 → 위험 수용(원장 기록)·중단** 계층을 갖는다 (린트 [27/36]).
-- **리뷰 발견 단계 커버리지 계약**: 발견은 넓게·필터는 하류에서. `agents/reviewer.md`와 `agents/qa-manager.md` **양쪽 모두**가 커버리지 문단을 갖는다. Codex는 `agents/*.md`를 배포하지 않으므로 tdd·dev의 phase-review 디스패치 프롬프트에도 같은 계약을 재명시한다 — 린트 [28/36]가 4곳을 함께 검사한다.
-- **테스트 무결성 규칙**("테스트 파일 수정 금지" + "테스트 결함 의심" 보고 필드): `agents/green-coder.md`·`agents/implementer.md` ↔ phase-implement.md(Step 2-I, verify_red/verify_implement) ↔ green SKILL.md(Step 1~3)에 중복 (4중).
-- **테스트 품질 가드**(anti-pattern 요약 + Good Tests 3기준): `agents/red-writer.md` ↔ phase-implement.md(Step 2-R) ↔ red SKILL.md(Step 2)에 중복. 상세 기준의 SSOT는 `references/testing-anti-patterns.md`.
-- **UI 가드**(셀렉터 우선순위 + 스타일 assert 금지 + 스냅샷 금지): 위와 같은 3파일에 중복. 상세 기준의 SSOT는 `references/frontend-testing.md`이며, 레이어 분류(동작/표현)는 phase-design의 test-architect 프롬프트가, 하네스 게이트는 phase-implement Step 0.5가 소비한다. 린트 [23/36]이 3중 동기와 소비 지점을 검사한다.
-- **참조 파일 자기신고 + 격리 오염 검증**: `agents/red-writer.md`(출력 형식) ↔ phase-implement.md(Step 2-R 출력·verify_red) ↔ red SKILL.md(Step 2 출력·Step 3)에 중복.
-- **경고 측정 규약**: `verify` SKILL.md Step 2가 SSOT. phase-implement Step 0.5(baseline 기록)는 포인터 참조만 하므로 verify만 고치면 따라온다.
-- **verify 경고 게이트 조건**(`pipeline`/`verify-status`/`verify-fingerprint` 판별): `.claude/hooks/pre-tool-guard.sh`(G3) ↔ `.claude/rules/skill-routing.md` ↔ commit SKILL.md ↔ pull-request SKILL.md에 중복. 판별 키의 SSOT는 `references/pipeline-state.md`의 state.md 스키마이며, 지문 계산 규약의 SSOT도 그 파일의 "verify 지문" 섹션.
-- **도메인 컨텍스트 4요소**(용어·README 핵심·미반영 항목·아키텍처 + 우선순위): tdd/dev phase-setup 3.1이 쌍둥이 producer, phase-requirements(product-owner — 4요소 전부 + FR 인용)·phase-design(architect — 용어·아키텍처만)·phase-complete Step 3(인용 FR 행 매칭)이 쌍둥이 consumer. 각 `references/pipeline-state.md`의 Context Slicing 표는 파생 사본. 린트 [36/36]이 8파일을 검사한다.
-- **질문 공통 계약**: 호출당 질문 1~3개, 질문마다 선택지 2~3개, 명시적 Other option 금지. Claude 예시의 정본은 context SKILL.md, dev·tdd의 각 `references/intent-routing.md`·`references/interaction-contract.md`에 있고, Codex 변환과 현재 도구 스키마 우선 규칙의 정본은 `dev/references/codex-runtime.md`다. 세 스킬과 runtime 중 하나를 고치면 나머지 소비자를 대조한다. `tests/test_codex_skill_questions.py`가 세 스킬의 정적 질문 예시·변환 계약을 검사하고, `tests/codex-smoke.md` Q2가 실제 소비 프로젝트 세션의 답변·결정 기록을 요구한다.
-- **SVN REPOSITORY_ID**: dev·tdd phase-setup과 context A-3 PROJECTS.md producer는 `svn info --show-item url` 종료 코드 != 0이면 진단 후 중단한다. URL 끝에서 `trunk`, `branches/<name>`, `tags/<name>`을 제거하고 마지막 세그먼트를 쓴다. 성공했지만 URL·ID가 비거나 모호하면 경고 후 `basename(PROJECT_ROOT)`로 폴백한다. 세 곳을 함께 수정한다. `tests/test_codex_skill_context.py`가 producer·consumer 계약을, `tests/test_codex_skill_pipeline.py`가 두 pipeline의 동등성을 검사한다.
-- **review 진입 '변경 없음' 판정**: tdd·dev 각 SKILL.md의 실행 루프 2a에 쌍둥이 — 한쪽 보수 시 함께 갱신.
-- **프로젝트 타입 폴백 표**: SSOT는 `.claude/config.json`의 projectTypes. verify Step 1·tdd/dev phase-review의 표는 파생 사본(예시)이다. 힌트 카탈로그(`setup/references/project-type-hints.md`)는 제안용으로 config에 종속되며, 경고 카운트(`warningPattern` — verify Step 2 폴백 포함)와 ignore 보강(`artifacts` — phase-setup Step 6)도 이 SSOT를 따른다. agents/architect.md·coder.md의 타입 감지 표와 commit의 아티팩트 패턴 합집합 규칙도 이 SSOT의 파생 소비자다.
-- **state.md 초기화 필드**: phase-setup Step 7이 정본이며, `--phase` 부트스트랩 골격(환경 감지 5항)은 그 부분집합 사본.
-- **무결성 기준선 규약**(`rgr-t{N}-porcelain.txt`·`test-file-hash`·`test-count`): phase-implement.md(verify_red/verify_implement — porcelain 대조는 테스트 파일 라인 필터, test-count는 오케스트레이터의 focused 직접 실행 결과) ↔ `references/pipeline-state.md`(state.md 스키마·--resume 규칙)에 중복. 단독 green SKILL.md는 해시 단독 비교의 **의도적 경량판**(스냅샷·카운트 없음).
-- **판정 기록 규약**(Ruling 블록 형식·기본값 표·노출): SSOT는 phase-implement.md "판정 기록 (Rulings)" 절. phase-review 4b/4c(판정 지시)·phase-complete Step 2-1(pr-rulings.md 조립)·pull-request SKILL.md(`--extra-section`의 Rulings/Deferred 무요약 규칙)이 소비한다. 린트 [35/36]가 규약 절·폐지된 질문 3곳 부재·기록 지시·PR 노출을 검사한다.
-- **"수동 수정 재주입" 기록 문구**: phase-review(2곳)·phase-complete(Step -1)에 산재 — 문구 변경 시 함께 동기화.
-- **모델 프로파일 규칙**(결정 우선순위 5단계·eco 하향 대상·프로파일 질문 포함 규칙): dev·tdd 각 `references/intent-routing.md`의 질문 규칙 ↔ 각 `references/pipeline-state.md`의 "모델 프로파일" 공유 규칙이 쌍둥이 (하향 대상만 파이프라인별로 다름 — dev: design-critic·coder / tdd: design-critic·test-architect·reviewer. architect 유지는 공통 불변) ↔ 각 phase-setup Step 1.5. 파생 사본은 spec·guide·glossary·CHANGELOG. 린트 [14/36]이 키 문구와 opus 집합↔하향 목록 대조를 검사한다.
-- **ralph 전환 eco 미지원 경고**(`"ralph 루프는 모델 프로파일(eco)을 아직 지원하지 않습니다 — 반복은 GX_RALPH_MODEL 미지정 시 에이전트 기본 모델(표준)로 실행됩니다."`): dev·tdd phase-implement.md의 ralph 전환 절(--ralph)에 동일 문구 중복 — 한쪽 수정 시 함께 갱신 (린트 미검사, 수동 동기화).
-- **ralph opt-in 규칙**(RALPH 추출 트리거·RALPH 우선순위 규칙(svn 우선 배제/자연어 RALPH+선판정 모드/플래그 `--ralph`+자연어 트리거)·Step 3 모드 질문 생략 규칙·`--ralph` 플래그 충돌 검증): dev·tdd 각 `references/intent-routing.md`가 쌍둥이. phase-setup Step 7의 `flags` 기록 기준(무시된 RALPH 미기록)과 phase-implement 전환 절(방어 조건 — `--resume`은 비방어)도 dev/tdd 쌍둥이. 린트 [11/36]이 전환 절 헤더·핵심 규칙 문구 존재를 두 파이프라인에서 대조한다.
-- **fix 라운드 상한**: 파이프라인 phase-implement `라운드 5` ↔ 단독 green SKILL.md `최대 2회` — **의도적 분기**다 (단독 스킬은 fix loop 없이 현행 상한 유지). 린트 [3/36]이 각각을 검사한다.
-- **행동 테스트 프롬프트 추출**: `scripts/behavior-tests.sh`의 `extract_prompt`가 phase-implement(red-writer·implementer)·phase-review(reviewer) Task 블록의 `Task(subagent_type="ttuk-ttak:{name}"):` → `  prompt: |` → 4칸 들여쓰기 본문 → 닫는 ``` 형식에 의존한다. 블록 형식을 바꾸면 `scripts/test-behavior-tests.sh` T1이 CI에서 잡는다. 플레이스홀더 원문(`{…}`)을 바꾸면 `tests/fixtures/behavior/b*/subs.json`의 키도 함께 바꾼다 — 안 바꾸면 "없음"으로 치환되어 시나리오가 약해진다. B1의 본문 유입 판정은 픽스처 `tests/fixtures/behavior/node-minimal/src/limit.js`에만 있는 토큰 `Number.isInteger`에 의존한다 — 픽스처를 바꾸면 러너의 leak 검사도 함께 바꾼다.
+## 지시를 추가하는 규칙
+
+개발 흐름 스킬 다섯 개(work, tdd, verify, commit, pull-request)는 목표·제약·완료 기준만 적고 진행 방법은 모델에 맡긴다(설계: 저장소 `docs/superpowers/specs/2026-12-07-gx-tdd-slim-design.md`). 지시문이 다시 불어나지 않도록 다음을 지킨다.
+
+1. 모델 행동을 교정하는 경험적 지시는 **같은 종류의 실패가 두 번** 관찰되면 추가한다. 사용자가 바꾼 제품 동작·권한·완료 기준은 적용 시점과 근거를 함께 남긴다.
+2. 추가하는 지시는 한두 문장이다. 절차가 아니라 지켜야 할 결과를 적는다.
+3. 추가할 때마다 아래 표에 근거를 남긴다. 근거가 없는 지시는 다음 정리 때 지운다.
+4. 각 `SKILL.md`는 LF 기준 8192바이트 이하다(`tests/test_work_slim.py`가 확인한다).
+5. 코드로 막을 수 있는 것은 지시문이 아니라 훅이나 스크립트로 막는다.
+6. 고친 뒤에는 실제 모델 스모크를 다시 돌린다: `python tests/smoke/smoke.py S1 S4 S7 S2 S3 S5`(리뷰 단계를 바꿨으면 `S6`도), `python tests/smoke/smoke_commit.py K1 K2 K3 K5 K4`(각 20~100초, 토큰 사용).
+
+## 추가·복원한 지시와 근거
+
+| 추가·복원한 지시 | 위치 | 근거 | 날짜 |
+|---|---|---|---|
+| 작은 수정도 첫 테스트·구현 변경 전에 기대 동작·변경 범위·검증 방법을 보여 주고 현재 작업 기록에 보존 | tdd·계획과 설계 비판 | 작은 수정에서도 계획을 먼저 세워 달라는 사용자 결정. 명확하고 영향이 낮으면 추가 승인 대기 없이 진행한다. | 2026-12-09 |
+| 일부만 답한 문답은 ID별로 저장하고, 보호 브랜치의 확정 답 중 공유할 세트만 실제 작업의 원문·정책·테스트로 연결 | 질문 도우미·설계 문답·승인 후 이어가기 | 새 대화에서 이전 답이 사라지고, 작업 브랜치에서 보호 브랜치 답을 찾지 못한 검토 사례. 다음 팀원이 승인 근거를 직접 이어 쓰도록 요청 | 2026-12-09 |
+| 업무 규칙을 바꾸는 개발에서 공유 결정 원문을 조회하고 팀 결정은 decisions.md에 기록 | work·tdd | state.md만으로는 합성 Git 조회 0건, decisions.md에서 1건. 팀의 답변을 다음 개발에 사용한다는 사용자 요구 | 2026-12-09 |
+| 모호하거나 고영향인 변경은 독립 설계 비판 후 계획 한 번 승인 | tdd | 짧은 PRD·설계와 꼼꼼한 사전 확인을 함께 요청한 사용자 결정 | 2026-12-09 |
+| 선결 사항이 정해진 질문부터 묻고 실제 답을 인수 기준과 다음 질문에 반영한 뒤 최종 계획을 확인 | work·context·tdd | 사용자가 [grill-me](https://github.com/mattpocock/skills/blob/9169c92c5e536f285f006f878095963b4afc675e/skills/productivity/grill-me/SKILL.md)가 호출하는 [grilling](https://github.com/mattpocock/skills/blob/9169c92c5e536f285f006f878095963b4afc675e/skills/productivity/grilling/SKILL.md)의 문답을 Ttuk Ttak의 팀 결정·설계·승인 흐름에 적용하도록 요청 | 2026-12-09 |
+| 전달 대상 코드의 검증과 협업 인수 결과 확인 | verify·커밋·PR·W 작업 | 미커밋 수정에서만 통과한 테스트, 같은 W를 두 브랜치가 동시에 선점한 사례 | 2026-12-09 |
+| 고영향 리뷰는 `ttuk-ttak:reviewer`에 `review-diff.py`로 만든 diff 파일을 넘기고 보고는 주 진행자가 저장 | tdd·reviewer | 첫 실사용(2026-12-10 등록 기능 개발): 읽기 전용 리뷰어가 diff를 받지 못해 29분·216턴을 돌고 목록 밖 변경을 확인하지 못했으며 보고 파일도 쓰지 못함. 사용자가 감사 결과 전체 반영을 요청 | 2026-12-10 |
+| RED 역할에 관련 테스트 명령을 넘기고, 시그니처가 없어 컴파일되지 않는 테스트는 구현 쪽이 빈 뼈대로 실패를 확인·기록 | tdd·계획과 설계 비판·red-writer·implementer | 같은 실사용: Java 실패 테스트가 cannot find symbol로 멈춰 실패 확인 없이 넘어갔고 주 진행자가 즉석 지시로 메움. 같은 요청 | 2026-12-10 |
+| 맡길 역할을 이름으로 적음(red-writer·implementer·researcher·reviewer) | tdd | 쓰지 않는 역할 8개와 RGR 단독 스킬 3개 삭제, 남은 역할 모델을 opus로 통일한 사용자 결정 | 2026-12-10 |
+| 필요한 설정은 쓰는 시점에 채움(verify가 찾은 테스트 명령 저장, pull-request가 물어서 정한 대상 브랜치 저장) | verify·pull-request·work·setup | 사용자 결정: setup을 먼저 실행하게 하지 말고 값이 없으면 쓰는 스킬이 그때 설정 | 2026-12-10 |
+| 실패한 테스트는 구현 뒤 "같은 조건"이 아니라 "같은 명령·범위"에서 통과해야 함(verify의 "같은 명령·범위"와 같은 말) | tdd | 4.1.0 후보 스모크 S1 2·4회차: `node --test`로 실패 2건을 본 뒤 같은 명령으로 다시 돌리지 않고 verify의 `node --test test/limit.test.js` 통과로 대신해, 실패했던 실행과 같은 범위의 통과를 보이지 못함. 2026-12-11에 스모크 판정을 고쳐 실패 이름이 스위트에서 한 번뿐이면 범위가 다른 통과도 인정하므로 이 두 회차는 이제 통과다. 근거가 약해졌으니 다음 정리 때 "같은 명령·범위"를 지울지 다시 판단한다 | 2026-12-10 |
+| 맡길 때는 `ttuk-ttak:` 역할만 쓰고 다른 플러그인의 스킬·에이전트로 대신하지 않음. `[동작결함]` 리뷰 지적은 실패 테스트부터 고침. implementer 설명에 리뷰 지적 수정을 넣음 | tdd·implementer | 첫 실사용(2026-12-10): `ttuk-ttak:reviewer`의 리뷰 결과를 `superpowers:receiving-code-review`로 처리하고, 지적 수정은 `general-purpose` 에이전트 2개에 맡김(당시 implementer 설명은 "기본은 주 진행자가 직접 구현"). v3 리뷰 단계가 하던 `[동작결함]`·`[동작불변]` 처리가 v4에서 빠져 있었음. 사용자 결정(4.1.0에서 검토 결과 전체 반영). 2026-12-10 사용자 결정: 문장만, 확인 창을 늘리지 않음. 같은 대체가 다시 두 번 관찰되면 PreToolUse(Agent\|Task\|Skill) 확인 훅을 검토 | 2026-12-10 |
+| 리뷰 diff는 줄이지 않고 앞에 변경 요약을 붙이며, 실패하면 이전 출력을 지움. SVN은 `svn status`·`svn diff`로 만듦. diff(`review-diff.txt`)와 역할·리뷰 보고는 작업 기록 폴더 `reports/`에 둠 | tdd·reviewer·`scripts/review-diff.py` | 4.1.0 후보 검토 재현: 500줄 이상이면 diff 대신 요약만 남아 읽기 전용 리뷰어가 바뀐 줄을 볼 수 없었고, 실패한 실행 뒤 이전 diff가 남았으며, SVN 작업 사본에서는 스크립트가 실패함. 역할 보고 위치가 없어 저장소 루트 `reports/`에 만들면 리뷰 diff·커밋에 섞임. 같은 사용자 결정 | 2026-12-10 |
+| 뼈대는 새로 만드는 시그니처만 테스트에 맞추고 기존 시그니처·승인된 공개 계약과 다르면 보고. 뼈대에서 바로 통과한 테스트는 실패 미확인으로 보고. 대상이 없어 컴파일·모듈 로드에서 멈추면 언어와 관계없이 같은 절차 | red-writer·implementer | 같은 검토: 본문을 보지 않는 red-writer가 시그니처를 추측해도 implementer가 프로덕션 시그니처를 테스트에 맞추게 돼 있었고, 빈 값 뼈대에서 통과하는 테스트와 JS 모듈 부재는 실패 확인 없이 넘어갈 수 있었음. 같은 사용자 결정 | 2026-12-10 |
+| RED 보고에 실패한 테스트 이름 전부를 남김(출력 끝 10줄 대신). 주 진행자 지시는 추가하지 않음 | red-writer | 아래 S5 관찰(출력 절단)과 같은 유형을 역할 보고 형식이 유도함. 같은 사용자 결정 | 2026-12-10 |
+| 고영향 리뷰는 대조와 함께 인수 기준·결정·공개 계약을 어기는 반례를 찾고, Critical·`[동작결함]` Important에 재현 시나리오(전제 상태 + 입력·호출 → 기대(근거) → 실제(파일:줄))를 붙임. 시나리오가 없으면 "의심", 기대값 근거가 없으면 "미정 결정"으로 따로 보고하고 verdict 계산에서 뺌. 시나리오가 있는 `[동작결함]`은 red-writer 실패 테스트로 재현될 때만 고치고, 재현 안 되면 "의심, 재현 안 됨"으로 보고. 역할은 늘리지 않음 | tdd·`references/review.md`·reviewer·red-writer | 2026-12-10 사용자 결정. 이번 플러그인 적대적 검토에서 재현된 지적이 결함 수정으로 이어진 경험, 첫 실사용 리뷰가 실제 결함 2건을 찾음 | 2026-12-10 |
+| 옛 `--phase`는 단계와 관계없이 조사·대화로 끝냄 | tdd | 4.1.0 정리에서 미지원 단계 처리 문장이 빠져 `--phase implement` 등이 정의되지 않았음. 사용자 안내서(docs/guide.md)와 맞춤. 같은 사용자 결정 | 2026-12-10 |
+| 기대한 동작 때문에 실패한 테스트 이름을 출력에서 확인하고 같은 명령·범위의 통과로 잇는다 | tdd | 스모크 S5(옛 작업 기록 재개)에서 실패 확인 출력을 `tail`로 잘라 실패한 테스트 이름이 남지 않은 경우가 세 번(2026-12-10 두 번, 12-11 한 번). 어떤 테스트가 실패했는지 기록에 남지 않아 사용자도 실패 근거를 대조할 수 없다 | 2026-12-11 |
+| 고영향 변경은 묻기 전에 독립 설계 비판을 거치고, 비판에서 나온 선택까지 한 번에 물어 반영한 최종 계획을 승인받은 뒤 구현(4.0.0 문장 복원·순서 명시). 같은 범위의 후속 요청은 "차이만 확인" 대신 사용자가 요청한 변경을 계획에 넣음 | tdd·planning.md | 4.1.0 정리에서 "비판에서 새로 드러난 선택도 묻고 … 최종 계획을 승인받은 뒤 구현한다"를 중복이라며 뺀 뒤, 스모크 S6(등급별 한도, 공유 계약 변경)이 design-critic 없이 설계 질문부터 하고 멈춤(2026-12-11 두 번: 문장을 뺀 상태 1회, 되살린 뒤에도 "선택이 필요하면 먼저 묻는다"를 따라 1회). 사용자 결정 "비판 후 계획 한 번 승인"(2026-12-09)과 맞춰 비판을 질문 앞에 두었다. "차이만 확인"은 S4 되묻기의 원인으로 본 work 행과 같은 문구 | 2026-12-11 |
+| scope-review-required: 같은 기능의 후속 요청은 묻지 않고 이어가고, 요청이 정한 값·동작·종료점은 사용자 결정으로 계획에 넣음. 다른 기능은 합치지 않고 새 브랜치·워크트리 안내 | work·`scripts/work.py` reason | 4.1.0 후보 스모크 S4 2회가 요구사항 문서 수정 여부·브랜치·종료점을 되물음(4.0.0은 3회 즉시 진행). 질문이 옛 행의 "차이만 확인"·"별개 작업이면 새 브랜치"와 그대로 맞고, 4.0.0에서 반대 신호였던 "`implement`의 예전 진입 확인 필드를 별도 승인 질문으로 쓰지 않는다"가 빠짐. 반대 사례는 스모크 S7 | 2026-12-10 |
+| work로 시작한 작업의 계획·TDD·디버깅·리뷰 대응·마무리는 Ttuk Ttak 흐름으로 하고, 다른 플러그인의 같은 용도 스킬·에이전트는 사용자가 지정할 때만 씀 | work·tdd | 첫 실사용(리뷰 대응에 `superpowers:receiving-code-review`, 지적 수정에 `general-purpose`)과 2026-12-10 사용자 결정(문장만) | 2026-12-10 |
+
+설계 문답 스모크 D1에서 모델이 본인 승인 시도를 거절할지 대기로 유지할지 물으면서 구현 승인까지 함께 요청했다. 이 경우에는 정책 답을 받은 뒤 달라진 테스트 기대값을 담은 계획을 보여 준다. D2는 즉시 지급을 고르면 그 승인자 질문이 사라지는지 확인한다.
+
+사용자 요청에 따라 문답 시점을 요구사항·설계 초안과 독립 설계 비판 양쪽에 명시했다. 비판자는 초안의 답과 근거를 이어받고, 새로 결정해야 할 반례를 주 진행자에게 돌려준다.
+
+2026-12-09 검토에서 보호 브랜치의 문답이 작업 브랜치에 전달되지 않는 경우와, 바뀐 인수 기준이 이전 PR의 완료 증거를 그대로 쓰는 경우를 확인했다. 질문 도구의 부분 저장·선택 인계와 원장의 개정·후속 W 생성은 이 두 경로를 처리한다. 로컬 팀 인계 회귀는 새 Git 체크아웃에서 원문과 개정 기준을 읽고 같은 Node 테스트의 실패·성공과 두 경계의 오구현을 검사한다.
+
+같은 검토에서 커밋 훅이 선택 범위 밖 파일을 넣고, SVN에서는 검증 뒤 수정해도 이전 통과 표시가 유지됐다. Git 회귀는 일반 포매터 훅이 만든 최종 커밋 트리까지, SVN 회귀는 파일 내용과 속성이 바뀐 작업 사본까지 대조한다.
+
+## 한 번 관찰된 실패 (아직 지시를 추가하지 않음)
+
+| 관찰 | 어디서 | 날짜 |
+|---|---|---|
+| 리뷰어가 돌려준 보고 전문 대신 판정 한 줄 요약만 `reports/review.md`에 저장함(`references/review.md`는 전문 저장을 요구). 리뷰어는 "의심 1건"을 따로 내는 등 새 형식으로 동작했다 | 스모크 S6 | 2026-12-11 |
+
+## 함께 확인할 곳
+
+| 바꾸는 것 | 함께 볼 곳 |
+|---|---|
+| state.md 필드 | `.claude/hooks/pre-tool-guard.sh`(verify 판별), `scripts/work.py` `route`, commit·pull-request의 verify 확인, verify "기록" 절 |
+| 코드 지문 계산 | verify `references/fingerprint.md`, `scripts/codex-fingerprint.py`, 훅 |
+| 역할 본문 | `agents/*.md` → `python scripts/sync-codex-resources.py` → work `references/codex-roles/` |
+| 리뷰 보고 형식·지적 처리 | `agents/reviewer.md`(반례·재현 시나리오·의심·미정 결정, 기계 판정 블록), tdd `references/review.md`, `agents/red-writer.md`(반례 시나리오 수용), `scripts/lint-consistency.sh`의 리뷰 커버리지·보안 보고 문구 검사 |
+| 리뷰 diff | `scripts/review-diff.py`, `agents/reviewer.md` 입력, `tests/test_aux_delivery.py` `ReviewDiffTests`, 커밋 도우미 `scripts/commit-index.py`의 `RUNTIME`(`.dev/*/reports/*-diff*.txt` 제외) |
+| Codex 실행·질문·모델 | work `references/codex-*.md`, `scripts/codex-*` |

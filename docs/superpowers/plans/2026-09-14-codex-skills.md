@@ -225,7 +225,7 @@ codex-roles/humanizer-naturalness.md 본문을 각각 읽고
 - [x] **Step 2: 현재 CLI 안내로 교체한다.** Windows 예시는 다음과 같다. 이것은 문서 내용이며 이 태스크에서 사용자 전역 설치를 자동 실행하지 않는다.
 
 ```powershell
-codex.cmd plugin marketplace add bs-koo/oh-my-gx
+codex.cmd plugin marketplace add oh-my-gx
 codex.cmd plugin add oh-my-gx@oh-my-gx
 codex.cmd plugin list --json
 ```
