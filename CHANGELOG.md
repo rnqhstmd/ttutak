@@ -19,6 +19,7 @@ oh-my-gx v4.1.0(커밋 `83e5116`)의 전체 소스로 기존 뚝딱 소스를 �
 
 - 플러그인 이름은 `ttuk-ttak`을 유지하고 스킬 이름에서 `gx-` 접두어를 뗐다(`/ttuk-ttak:work`, `/ttuk-ttak:tdd`). 작업 기록의 `pipeline` 값도 2.0.0과 같은 `tdd`다. 스크립트·테스트·문서 파일 이름에서도 접두어를 뗐고(`scripts/work.py`, `scripts/verify-target.py`), CSS 클래스·문서 표식·환경변수처럼 떼면 다른 이름과 부딪히는 것은 `ttuk-`·`TTUK_`로 바꿨다. 2.0.0이 `context/*/status.md`에 남긴 `gx-sync` 표식은 계속 읽는다. `docs/superpowers`·`docs/reports`·`docs/specs`·`.dev`·발표 자료의 과거 기록은 원본 그대로다.
 - 커밋 전 훅과 정합성 린트가 macOS 기본 bash 3.2에서 실행 중 멈추던 문제를 고쳤다. 원본 훅은 bash 4 문법(`${변수,,}`)을 써서 macOS에서 보호 브랜치 커밋·강제 푸시를 막지 못했다.
+- Windows에서 줄 이음(`\`와 줄바꿈)으로 쪼갠 커밋 명령을 훅이 놓치던 문제를 고쳤다. Windows의 `jq`가 줄바꿈을 `\r\n`으로 내보내는 것이 원인이었다.
 - `--ralph` 지원 중단 안내는 `/ralph`처럼 명령으로 쓴 요청에만 나온다. 접두어를 떼면서 일반 단어 `ralph`까지 막히는 것을 피했다.
 
 ---

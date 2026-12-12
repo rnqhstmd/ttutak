@@ -80,7 +80,9 @@ CMD=$(json_string '.tool_input.command' command)
 # 빠른 경로: git과 commit·push, 또는 svn과 commit·ci가 함께 들어 있지 않으면(ls, git status 등) Python 없이 통과한다.
 # 순서와 무관하게 보고, 따옴표·역슬래시·백틱·줄 이음을 지운 소문자 글자로 본다 — git c'o'mmit, git pu\sh처럼 쪼갠 글자나
 # GIT.exe도 아래 판정으로 보낸다. 실제 판정은 아래에서 한다.
-NORM_RAW=${CMD//$'\\\n'/}
+# Windows의 jq는 줄바꿈을 \r\n으로 내보낸다. \r이 남으면 줄 이음이 지워지지 않아 쪼갠 commit을 놓친다.
+NORM_RAW=${CMD//$'\r'/}
+NORM_RAW=${NORM_RAW//$'\\\n'/}
 NORM_RAW=${NORM_RAW//[\'\"\`\\]/}
 # macOS 기본 bash 3.2에는 ${변수,,}가 없다.
 NORM=$(printf '%s' "$NORM_RAW" | LC_ALL=C tr 'A-Z' 'a-z')

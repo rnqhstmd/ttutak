@@ -588,6 +588,17 @@ class CommandFormRegressionTests(HookTargetFixture):
                               'GIT commit -m x'], 'deny', cwd=self.protected)
         self.assertDecisions(['git pu\\sh -f origin x', 's\\vn ci -m x'], 'deny')
 
+    @unittest.skipUnless(shutil.which('jq') and os.name != 'nt', 'jq와 POSIX 셸 필요')
+    def test_line_continuation_is_judged_when_jq_prints_crlf(self):
+        # Windows의 jq는 줄바꿈을 \r\n으로 내보낸다. 다른 OS에서도 같은 입력으로 확인한다.
+        tools = self.parent / 'crlf-jq'
+        tools.mkdir()
+        shim = tools / 'jq'
+        shim.write_text(f"#!/bin/sh\n'{shutil.which('jq')}' \"$@\" | awk '{{printf \"%s\\r\\n\", $0}}'\n", encoding='utf-8')
+        shim.chmod(0o755)
+        env = dict(self.env, PATH=f"{tools}{os.pathsep}{self.env['PATH']}")
+        self.assertEqual(self.decision('git com\\\nmit -m x', cwd=self.protected, env=env), 'deny')
+
     def test_unparsed_command_with_commit_or_force_is_denied(self):
         env = dict(self.env, R=self.protected.as_posix())
         self.assertEqual(self.decision('cd "$R" && "git" commit -m x', env=env), 'deny')
