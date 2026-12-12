@@ -4,6 +4,7 @@ import os
 import shutil
 import stat
 import subprocess
+import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -296,7 +297,7 @@ class ArchifyCommandTests(unittest.TestCase):
             ir_path.write_text(json.dumps(TRACE_IR, ensure_ascii=False), encoding="utf-8")
             fake = _fake_archify(root)
             out = root / "out"
-            self.m.render_archify(ir_path, out, ["python", str(fake)], project_root=root)
+            self.m.render_archify(ir_path, out, [sys.executable, str(fake)], project_root=root)
 
             # fake_archify.py는 실행될 때만 argv.log를 만든다 — 파일이 없다는 것 자체가
             # subprocess가 한 번도 뜨지 않았다는 증거다.
@@ -316,7 +317,7 @@ class ArchifyCommandTests(unittest.TestCase):
             ir_path.write_text(json.dumps(SEQUENCE_IR, ensure_ascii=False), encoding="utf-8")
             fake = _fake_archify(root)
             out = root / "out"
-            self.m.render_archify(ir_path, out, ["python", str(fake)], project_root=root)
+            self.m.render_archify(ir_path, out, [sys.executable, str(fake)], project_root=root)
 
             self.assertFalse((root / "argv.log").exists())
             receipt = json.loads((out / "sequence.receipt.json").read_text(encoding="utf-8"))
@@ -330,7 +331,7 @@ class ArchifyCommandTests(unittest.TestCase):
             ir_path.write_text(json.dumps(VALID_IR, ensure_ascii=False), encoding="utf-8")
             fake = _fake_archify(root)
             out = root / "out"
-            self.m.render_archify(ir_path, out, ["python", str(fake)], project_root=root)
+            self.m.render_archify(ir_path, out, [sys.executable, str(fake)], project_root=root)
 
             # root is a plain tmp dir (not a git checkout), so no repository evidence is
             # available and the payload carries no --repo-root flag (see to_archify.py).
@@ -348,7 +349,7 @@ class ArchifyCommandTests(unittest.TestCase):
             ir_path = root / "service.json"
             ir_path.write_text(json.dumps(VALID_IR, ensure_ascii=False), encoding="utf-8")
             out = root / "out"
-            result = self.m.render_archify(ir_path, out, ["python", str(_fake_archify(root))], project_root=root)
+            result = self.m.render_archify(ir_path, out, [sys.executable, str(_fake_archify(root))], project_root=root)
             self.assertTrue(Path(result["html_path"]).is_file())
             receipt = json.loads(Path(result["receipt_path"]).read_text(encoding="utf-8"))
             self.assertEqual("fallback", receipt["status"])
@@ -449,11 +450,12 @@ class ArchifyCommandTests(unittest.TestCase):
             ir_path.write_text(json.dumps(VALID_IR, ensure_ascii=False), encoding="utf-8")
             fake = _fake_archify(work)
             out = work / "out"
-            self.m.render_archify(ir_path, out, ["python", str(fake)], project_root=project_root)
+            self.m.render_archify(ir_path, out, [sys.executable, str(fake)], project_root=project_root)
 
             calls = [json.loads(line) for line in (work / "argv.log").read_text(encoding="utf-8").splitlines()]
             self.assertIn("--repo-root", calls[0])
-            self.assertEqual(str(project_root), calls[0][calls[0].index("--repo-root") + 1])
+            # 임시 폴더는 별칭 경로(macOS /var, Windows 8.3 이름)일 수 있어 실제 경로로 비교한다.
+            self.assertEqual(str(project_root.resolve()), calls[0][calls[0].index("--repo-root") + 1])
             self.assertIn("--repo-root", calls[1])
 
     @unittest.skipUnless(shutil.which("git"), "git not available on PATH")
@@ -476,7 +478,7 @@ class ArchifyCommandTests(unittest.TestCase):
             ir_path.write_text(json.dumps(VALID_IR, ensure_ascii=False), encoding="utf-8")
             fake = _fake_archify(dev_dir)
             out = dev_dir / "out"
-            self.m.render_archify(ir_path, out, ["python", str(fake)], project_root=project_root)
+            self.m.render_archify(ir_path, out, [sys.executable, str(fake)], project_root=project_root)
 
             calls = [json.loads(line) for line in (dev_dir / "argv.log").read_text(encoding="utf-8").splitlines()]
             self.assertIn("--repo-root", calls[0])

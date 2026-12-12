@@ -303,7 +303,7 @@ class F15CliJsonTests(Project):
 
     def test_deeply_nested_json_is_reported_without_traceback(self):
         self.git()
-        depth = 100000
+        depth = 1000000  # Python 3.14는 10만 단계도 읽는다
         pending = self.root / ".dev/feature-limit/pending-question.json"
         pending.parent.mkdir(parents=True)
         pending.write_bytes(('{"phase": "plan", "questions": ' + "[" * depth + "]" * depth + "}").encode("utf-8"))

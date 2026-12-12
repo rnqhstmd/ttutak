@@ -3,6 +3,7 @@ import importlib.util
 import tempfile
 import unittest
 import subprocess
+import sys
 from pathlib import Path
 
 
@@ -339,7 +340,7 @@ class VisualIrValidationTests(unittest.TestCase):
             source.write_text("{}", encoding="utf-8")
             output = root / "receipt.json"
             result = subprocess.run(
-                ["python", str(MODULE_PATH), str(source), "--output", str(output)],
+                [sys.executable, str(MODULE_PATH), str(source), "--output", str(output)],
                 capture_output=True,
                 text=True,
                 check=False,
@@ -353,7 +354,7 @@ class VisualIrValidationTests(unittest.TestCase):
             output = Path(tmp) / "receipt.json"
             result = subprocess.run(
                 [
-                    "python",
+                    sys.executable,
                     str(MODULE_PATH),
                     str(source),
                     "--project-root",
