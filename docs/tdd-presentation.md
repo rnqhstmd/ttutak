@@ -1,5 +1,3 @@
-> Ttuk Ttak 2.0.0 활성 가이드입니다. 과거 버전 번호는 upstream 설계 이력을 가리킵니다. 현재 설치·검증은 [이식 보고서](migration-2.0.0.md)를 참고하세요.
-
 ---
 marp: true
 theme: default
@@ -8,9 +6,9 @@ header: "TDD — 개념에서 자동화까지"
 ---
 
 <!--
-이 자료는 v1.24 시점(3에이전트 RGR·2단계 리뷰) 발표 기록이다. 현행 구조(red-writer 디스패치 + 세션 IMPLEMENT, `--isolated`면 2석·reviewer 통합 1석)는 docs/tdd-guide.md를 참조한다.
+이 자료는 v1.24 시점(3에이전트 RGR·2단계 리뷰) 발표 기록이다. 본문의 gx-red·gx-green·gx-refactor 스킬과 green-coder·refactor-coder·test-architect 등 일부 역할은 v4.1.0에서 없앴다. 현행 구조는 docs/tdd-guide.md를 참조한다.
 PPT 원고 (슬라이드 36장 / 예상 30분)
-흐름: TDD 소개 → 수동으로 TDD 하기 → ttuk-ttak tdd 스킬 소개·사용법·작동 근거
+흐름: TDD 소개 → 수동으로 TDD 하기 → oh-my-gx gx-tdd 스킬 소개·사용법·작동 근거
 상세 근거 문서: docs/tdd-guide.md
 Marp 사용 시: VS Code Marp 확장 → "Export slide deck" → PPTX
 각 슬라이드 하단의 HTML 주석은 발표 노트입니다.
@@ -19,7 +17,7 @@ Marp 사용 시: VS Code Marp 확장 → "Export slide deck" → PPTX
 # TDD
 ## 개념에서 자동화까지
 
-테스트 주도 개발의 목적과 방법, 그리고 `ttuk-ttak`로 강제하기
+테스트 주도 개발의 목적과 방법, 그리고 `oh-my-gx`로 강제하기
 
 <br>
 
@@ -28,7 +26,7 @@ Marp 사용 시: VS Code Marp 확장 → "Export slide deck" → PPTX
 <!--
 오늘은 TDD를 세 단계로 나눠서 말씀드립니다.
 먼저 TDD가 무엇이고 왜 필요한지, 다음으로 손으로 직접 하는 방법,
-마지막으로 그걸 플러그인으로 자동화한 tdd 스킬입니다.
+마지막으로 그걸 플러그인으로 자동화한 gx-tdd 스킬입니다.
 -->
 
 ---
@@ -39,7 +37,7 @@ Marp 사용 시: VS Code Marp 확장 → "Export slide deck" → PPTX
 |---|------|------|
 | 1 | **TDD 소개** | 목표·목적·필요성, 기초 개념 |
 | 2 | **수동으로 TDD 하기** | 실제 절차와 코드, 그리고 한계 |
-| 3 | **tdd 스킬** | 사용 방법과 작동 근거 |
+| 3 | **gx-tdd 스킬** | 사용 방법과 작동 근거 |
 
 <br>
 
@@ -614,11 +612,11 @@ class User(val id: Long, var point: Int) {
 <!-- _class: lead -->
 
 # PART 3
-## Ttuk Ttak — tdd 스킬
+## oh-my-gx — gx-tdd 스킬
 
 ---
 
-## tdd 한 줄 소개
+## gx-tdd 한 줄 소개
 
 ```
 RGR 루프를 사람의 의지가 아니라 파이프라인 게이트로 강제하는 스킬.
@@ -627,7 +625,7 @@ RED 없이 코드를 쓸 수 없고,
 테스트 실행 증거 없이 커밋할 수 없다.
 ```
 
-| 구분 | 수동 TDD | tdd |
+| 구분 | 수동 TDD | gx-tdd |
 |------|---------|--------|
 | RED 선행 | 개발자의 규율 | red-writer 전담 + 격리 검증 |
 | 최소 구현 | "이왕 하는 김에" | green-coder YAGNI + 과잉 구현 감지 |
@@ -737,7 +735,7 @@ complete ───── verify → 인수 → commit → PR   [게이트 5] ver
 ## 사용 방법 — 호출
 
 ```
-/ttuk-ttak:tdd 포인트 충전 기능 TDD로 구현해줘
+/gx-tdd 포인트 충전 기능 TDD로 구현해줘
 ```
 
 "TDD로", "테스트 먼저", "테스트 주도", "RGR" 키워드로 자동 라우팅됩니다.
@@ -756,7 +754,7 @@ complete ───── verify → 인수 → commit → PR   [게이트 5] ver
 
 <!--
 "급하니까 TDD를 건너뛴다"는 선택지가 이 스킬에는 없습니다.
-테스트 없이 바로 구현하려면 애초에 dev를 씁니다.
+테스트 없이 바로 구현하려면 애초에 gx-dev를 씁니다.
 -->
 
 ---
@@ -765,15 +763,15 @@ complete ───── verify → 인수 → commit → PR   [게이트 5] ver
 
 | 명령 | 용도 |
 |------|------|
-| `/ttuk-ttak:red 포인트 한도 초과 시 예외` | 실패 테스트만 작성 |
-| `/ttuk-ttak:green` | 통과시키는 최소 구현 |
-| `/ttuk-ttak:refactor` | GREEN 유지하며 정리 |
-| `/ttuk-ttak:verify` | 완료 검증만 실행 |
+| `/gx-red 포인트 한도 초과 시 예외` | 실패 테스트만 작성 |
+| `/gx-green` | 통과시키는 최소 구현 |
+| `/gx-refactor` | GREEN 유지하며 정리 |
+| `/gx-verify` | 완료 검증만 실행 |
 
 <br>
 
 **기존 코드베이스에 점진 도입할 때 유용합니다.**
-전체 파이프라인 없이, 새로 만지는 부분만 `/ttuk-ttak:red`로 시작하면 됩니다.
+전체 파이프라인 없이, 새로 만지는 부분만 `/gx-red`로 시작하면 됩니다.
 
 <!--
 "기존 코드에 테스트가 없다"는 이유로 포기하지 않아도 됩니다.
@@ -889,7 +887,7 @@ REFACTOR 단계에서는 **테스트 개수**가 줄었는지도 확인합니다
 
 git commit 시도
       ↓
-state.md의 pipeline: tdd 이고 verify-status가 passed가 아니면
+state.md의 pipeline: gx-tdd 이고 verify-status가 passed가 아니면
       ↓
 사용자 확인(ask) 요구
 ```
@@ -928,14 +926,14 @@ RGR 사이클 중간에 끊겨도 T3의 GREEN부터 이어서 갑니다.
 
 ---
 
-## 언제 tdd를 쓰고, 언제 dev를 쓰나
+## 언제 gx-tdd를 쓰고, 언제 gx-dev를 쓰나
 
 | 상황 | 스킬 |
 |------|------|
-| 도메인 규칙·비즈니스 로직 구현 | `/ttuk-ttak:tdd` |
-| 버그 수정 (회귀 방지 필요) | `/ttuk-ttak:tdd` |
-| 계층 스캐폴딩, 탐색적 프로토타입 | `/ttuk-ttak:dev` |
-| 설정 변경, 문서 작업 | `/ttuk-ttak:dev` |
+| 도메인 규칙·비즈니스 로직 구현 | `/gx-tdd` |
+| 버그 수정 (회귀 방지 필요) | `/gx-tdd` |
+| 계층 스캐폴딩, 탐색적 프로토타입 | `/gx-dev` |
+| 설정 변경, 문서 작업 | `/gx-dev` |
 
 <br>
 
@@ -951,13 +949,13 @@ RGR 사이클 중간에 끊겨도 T3의 GREEN부터 이어서 갑니다.
 ## 도입 가이드 — 이렇게 시작하세요
 
 **1주차 — 한 기능만**
-`/ttuk-ttak:tdd`로 작은 기능 하나. 게이트가 어디서 막는지 체감
+`/gx-tdd`로 작은 기능 하나. 게이트가 어디서 막는지 체감
 
 **2주차 — 버그 수정에 적용**
 재현 조건을 AC로 → RED로 재현 → 수정. 회귀 테스트가 자동으로 남음
 
 **3주차 — 기존 코드 점진 도입**
-`/ttuk-ttak:red`만 단독 사용. 새로 만지는 부분에만
+`/gx-red`만 단독 사용. 새로 만지는 부분에만
 
 **이후 — 팀 기준으로**
 `references/`에 팀 규격 등록 → 리뷰 단계에서 자동 검증
@@ -983,7 +981,7 @@ RGR 사이클 중간에 끊겨도 T3의 GREEN부터 이어서 갑니다.
 <br>
 
 ```
-/ttuk-ttak:tdd 로 시작해 보세요
+/gx-tdd 로 시작해 보세요
 ```
 
 <!--
@@ -998,12 +996,12 @@ RGR 사이클 중간에 끊겨도 T3의 GREEN부터 이어서 갑니다.
 # Q & A
 
 상세 문서: `docs/tdd-guide.md`
-스킬 원문: `.claude/skills/tdd/`
+스킬 원문: `.claude/skills/gx-tdd/`
 
 <!--
 예상 질문
-- Q. 레거시 코드에 어떻게 적용하나요? → /ttuk-ttak:red 단독 호출로 새로 만지는 부분만
+- Q. 레거시 코드에 어떻게 적용하나요? → /gx-red 단독 호출로 새로 만지는 부분만
 - Q. 게이트 때문에 느려지지 않나요? → 핵심 모드가 경량 경로. 디버깅 시간이 줄어 총 시간은 단축
-- Q. 테스트가 정말 필요 없는 변경은? → dev를 쓰면 됩니다. 판단은 도구 선택으로
+- Q. 테스트가 정말 필요 없는 변경은? → gx-dev를 쓰면 됩니다. 판단은 도구 선택으로
 - Q. 에이전트가 게이트를 속이면? → 오케스트레이터가 직접 재실행, 해시 대조, 훅이 최종 차단
 -->

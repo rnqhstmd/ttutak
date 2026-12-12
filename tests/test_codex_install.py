@@ -13,7 +13,7 @@ from unittest.mock import patch
 from codex_test_support import ROOT, load
 
 
-installer = load("gx_install", "scripts/codex-install-hooks.py")
+installer = load("ttuk_install", "scripts/codex-install-hooks.py")
 CLI = ROOT / "scripts/codex-install-hooks.py"
 WRAPPER = ROOT / ".claude/hooks/run-hook.cmd"
 DENY = {"cwd": "", "tool_name": "Bash", "tool_input": {"command": "git push --force origin main"}}
@@ -77,7 +77,7 @@ class InstallTests(unittest.TestCase):
     @unittest.skipUnless(os.name == "nt", "Windows cmd integration")
     def test_windows_metachar_paths_execute_and_install(self):
         """An unquoted ampersand must not split the hook command or bypass self-test."""
-        for prefix in ("gx&", "gx!", "gx space "):
+        for prefix in ("ttuk&", "ttuk!", "ttuk space "):
             with self.subTest(prefix=prefix), tempfile.TemporaryDirectory(prefix=prefix) as directory:
                 root = Path(directory)
                 scripts = root / "scripts"
@@ -110,7 +110,7 @@ class InstallTests(unittest.TestCase):
     @unittest.skipUnless(os.name == "nt", "Windows path integration")
     def test_unsafe_plugin_root_is_rejected_before_write(self):
         """A percent-sign root must leave the requested config untouched."""
-        with tempfile.TemporaryDirectory(prefix="gx%") as directory:
+        with tempfile.TemporaryDirectory(prefix="ttuk%") as directory:
             root = Path(directory)
             scripts = root / "scripts"
             scripts.mkdir()
@@ -184,7 +184,7 @@ class InstallTests(unittest.TestCase):
             self.assertEqual(target.read_bytes(), b'{"hooks":{"PreToolUse":[{"hooks":null}]}}')
             self.assertEqual(list(target.parent.glob("hooks.json.bak-*")), [])
 
-    def test_old_gx_hook_is_preserved_with_warning(self):
+    def test_old_ttuk_hook_is_preserved_with_warning(self):
         """A prior Bash hook path must remain visible for manual deduplication."""
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "hooks.json"

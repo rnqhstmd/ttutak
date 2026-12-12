@@ -14,7 +14,7 @@ HELPER = ROOT / 'scripts/codex-project-config.py'
 
 class ProjectConfigTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix='gx config 한글 ')
+        self.temp = tempfile.TemporaryDirectory(prefix='ttuk config 한글 ')
         self.addCleanup(self.temp.cleanup)
         self.parent = Path(self.temp.name)
         self.cwd = self.parent / 'project with spaces'

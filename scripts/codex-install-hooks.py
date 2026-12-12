@@ -102,7 +102,7 @@ def self_test(generated: dict) -> None:
         check_generated_command(command[field], payload, expected)
 
 
-def warn_old_gx(existing: dict, generated: dict) -> None:
+def warn_old_ttuk(existing: dict, generated: dict) -> None:
     for event, groups in generated["hooks"].items():
         current = generated["hooks"][event][0]
         for group in existing.get("hooks", {}).get(event, []):
@@ -111,7 +111,7 @@ def warn_old_gx(existing: dict, generated: dict) -> None:
             for hook in group.get("hooks", []):
                 commands = str(hook.get("command", "")) + " " + str(hook.get("commandWindows", ""))
                 if any(name in commands for name in ("codex_hook.py", "pre-tool-guard.sh", "capture-decision.sh")):
-                    print(f"경고: 기존 {event} GX 훅이 남아 중복 실행될 수 있습니다.", file=sys.stderr)
+                    print(f"경고: 기존 {event} Ttuk Ttak 훅이 남아 중복 실행될 수 있습니다.", file=sys.stderr)
                     break
 
 
@@ -141,7 +141,7 @@ def write_config(target: Path, generated: dict) -> None:
         except (UnicodeError, ValueError) as exc:
             raise ValueError("기존 설정 JSON을 읽을 수 없습니다.") from exc
     merged = merge(existing, generated)
-    warn_old_gx(existing, generated)
+    warn_old_ttuk(existing, generated)
     if merged == existing:
         print(f"이미 설치됨: {target}", file=sys.stderr)
         return

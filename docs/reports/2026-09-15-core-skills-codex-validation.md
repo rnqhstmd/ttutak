@@ -5,8 +5,8 @@
 - 임시 소비 프로젝트: `D:\Temp\gx-core-skills-1330-task4`, 브랜치 `feat/smoke`, HEAD `c244ef90e28e056c43efd110eb74a12bcf6c0c82`
 - 인증된 Codex 홈: `C:\Users\SQI\.codex\gx-validation-20260914` (`codex.cmd login status`: `Logged in using ChatGPT`)
 - 설치 cache: `C:\Users\SQI\.codex\gx-validation-20260914\plugins\cache\oh-my-gx\oh-my-gx\1.33.0`
-- 설치 명령: `codex.cmd plugin marketplace add bs-koo/oh-my-gx --ref release/core-skills-hardening --json` → `codex.cmd plugin add oh-my-gx@oh-my-gx --json`
-- 설치 결과: `plugin list --json`의 `oh-my-gx@oh-my-gx`는 `version: 1.33.0`, `installed: true`, `enabled: true`, marketplace source `https://github.com/bs-koo/oh-my-gx.git`이었다. 설치 cache의 `.claude/skills/` 디렉터리는 17개였다.
+- 설치 명령: `codex.cmd plugin marketplace add oh-my-gx --ref release/core-skills-hardening --json` → `codex.cmd plugin add oh-my-gx@oh-my-gx --json`
+- 설치 결과: `plugin list --json`의 `oh-my-gx@oh-my-gx`는 `version: 1.33.0`, `installed: true`, `enabled: true`, marketplace source `oh-my-gx.git`이었다. 설치 cache의 `.claude/skills/` 디렉터리는 17개였다.
 
 인증과 설치는 확인했다. 다음 표의 `미실행`은 **해당 시나리오의 필수 행동과 증거가 완료되지 않았음**을 뜻한다. 세션 시작이나 스킬 파일 읽기를 시나리오 PASS로 취급하지 않는다.
 

@@ -14,64 +14,54 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Verify manifest parity and changelog
+      - name: Extract version from plugin.json
         id: version
         run: |
-          set -euo pipefail
-          PN=$(jq -er '.name | select(type == "string" and length > 0)' .claude-plugin/plugin.json)
-          PV=$(jq -er '.version' .claude-plugin/plugin.json)
-          if ! [[ "$PV" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-            echo '::error::invalid manifest SemVer'
-            exit 1
-          fi
-          jq -e --arg name "$PN" --arg version "$PV" '[.plugins[]? | select(.name == $name)] | length == 1 and .[0].version == $version' .claude-plugin/marketplace.json >/dev/null
-          jq -e --arg name "$PN" --arg version "$PV" '.name == $name and .version == $version' .codex-plugin/plugin.json >/dev/null
-          VERSION_RE=${PV//./\\.}
-          if ! grep -Eq "^## v${VERSION_RE}([ (]|$)" CHANGELOG.md; then
-            echo "::error::CHANGELOG.md missing exact version section"
-            exit 1
-          fi
-          echo "version=$PV" >> "$GITHUB_OUTPUT"
-          echo "tag=v$PV" >> "$GITHUB_OUTPUT"
+          VERSION=$(jq -r '.version' .claude-plugin/plugin.json)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Check if tag already exists
         id: check_tag
-        env:
-          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        # checkout은 기본으로 태그를 받지 않아(fetch-depth 1) 로컬 git rev-parse로는 기존 태그를 못 찾는다.
+        # 원격 태그를 직접 조회한다. --exit-code: 0=있음, 2=없음, 그 밖=조회 실패(릴리스를 만들지 않고 실패).
         run: |
-          if git show-ref --verify --quiet "refs/tags/$RELEASE_TAG"; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
+          rc=0
+          git ls-remote --exit-code --tags origin "refs/tags/${{ steps.version.outputs.tag }}" >/dev/null || rc=$?
+          case "$rc" in
+            0) echo "exists=true" >> "$GITHUB_OUTPUT" ;;
+            2) echo "exists=false" >> "$GITHUB_OUTPUT" ;;
+            *) echo "원격 태그 조회 실패 (exit $rc)" >&2; exit 1 ;;
+          esac
 
       - name: Extract changelog for this version
         if: steps.check_tag.outputs.exists == 'false'
         id: changelog
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          set -euo pipefail
-          VERSION_RE=${VERSION//./\\.}
+          VERSION="${{ steps.version.outputs.version }}"
+          # 정규식에서 점(.)이 any char로 해석되지 않도록 이스케이프한 버전 패턴 생성
+          VERSION_RE=$(printf '%s' "$VERSION" | sed 's/\./\\./g')
+          # 버전 뒤 경계(공백/괄호/줄끝)를 앵커로 강제하여 substring 충돌 방지 (예: v1.1.0이 v1.11.0에 매칭되지 않도록)
+          # Extract title description from header: "## v1.3.0 (date) — description"
           HEADER=$(grep -E "^## v${VERSION_RE}([ (]|$)" CHANGELOG.md | head -1)
-          TITLE_DESC=$(printf '%s\n' "$HEADER" | sed -n 's/.*— \(.*\)/\1/p')
+          TITLE_DESC=$(echo "$HEADER" | sed -n 's/.*— \(.*\)/\1/p')
           if [ -n "$TITLE_DESC" ]; then
             echo "title=v${VERSION} — ${TITLE_DESC}" >> "$GITHUB_OUTPUT"
           else
             echo "title=v${VERSION}" >> "$GITHUB_OUTPUT"
           fi
-          awk -v pattern="^## v${VERSION_RE}([ (]|$)" '$0 ~ pattern {flag=1; next} /^## v[0-9]/{flag=0} flag' CHANGELOG.md > "$RUNNER_TEMP/release_body.md"
+          # Extract section between current version header and next version header
+          # 현재 버전 헤더는 공백/괄호/줄끝 경계를 모두 허용 (공백 없는 "## v1.5.0"도 매칭)
+          BODY=$(awk "/^## v${VERSION_RE}([ (]|\$)/{flag=1; next} /^## v[0-9]/{flag=0} flag" CHANGELOG.md)
+          # Write to file to preserve newlines
+          echo "$BODY" > /tmp/release_body.md
 
       - name: Create GitHub Release
         if: steps.check_tag.outputs.exists == 'false'
+        run: |
+          gh release create "${{ steps.version.outputs.tag }}" \
+            --title "${{ steps.changelog.outputs.title }}" \
+            --notes-file /tmp/release_body.md
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_TAG: ${{ steps.version.outputs.tag }}
-          RELEASE_TITLE: ${{ steps.changelog.outputs.title }}
-        run: |
-          gh release create "$RELEASE_TAG" \
-            --target "$GITHUB_SHA" --title "$RELEASE_TITLE" \
-            --notes-file "$RUNNER_TEMP/release_body.md"

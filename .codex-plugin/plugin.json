@@ -1,12 +1,12 @@
 {
   "name": "ttuk-ttak",
-  "version": "2.0.0",
-  "description": "Ttuk Ttak 개발 자동화 플러그인. PRD, 설계, 구현, 리뷰, PR까지 에이전트 팀이 처리합니다.",
+  "version": "4.1.0",
+  "description": "프로젝트 지식 관리와 TDD 개발·실행 검증·PR을 지원합니다. v4.0.0에서 개발 스킬을 진행 순서 대신 목표·제약·완료 기준으로 다시 썼습니다.",
   "author": {
     "name": "rnqhstmd",
     "url": "https://github.com/rnqhstmd"
   },
-  "homepage": "https://github.com/rnqhstmd/ttutak",
+  "homepage": "https://rnqhstmd.github.io/ttutak/",
   "repository": "https://github.com/rnqhstmd/ttutak",
   "license": "MIT",
   "keywords": [
@@ -17,14 +17,18 @@
     "korean",
     "dev-workflow",
     "prd",
-    "code-review"
+    "code-review",
+    "edge-cases",
+    "ai-workflow",
+    "tdd",
+    "domain-context"
   ],
   "skills": "./.claude/skills/",
   "hooks": "./hooks.json",
   "interface": {
     "displayName": "Ttuk Ttak",
-    "shortDescription": "PRD부터 PR까지 에이전트 팀이 처리하는 개발 자동화",
-    "longDescription": "Ttuk Ttak 개발 워크플로우 플러그인. PRD 작성, 기술 설계, TDD 구현(RED-GREEN-REFACTOR), 코드 리뷰, verify 게이트, 커밋/PR까지 전 과정을 에이전트 팀으로 수행한다.",
+    "shortDescription": "프로젝트 이해·TDD·엣지케이스 조사·검증·PR",
+    "longDescription": "프로젝트 지식 관리와 TDD 개발·실행 검증·PR을 지원합니다. v4.0.0에서 개발 스킬을 진행 순서 대신 목표·제약·완료 기준으로 다시 썼습니다.",
     "developerName": "rnqhstmd",
     "category": "Developer Tools",
     "capabilities": [
@@ -33,11 +37,11 @@
       "Write"
     ],
     "defaultPrompt": [
-      "TDD로 기능을 구현해줘",
-      "변경사항을 커밋해줘",
-      "이 코드의 기술 부채를 분석해줘"
+      "이 기획서로 기능을 만들고 PR까지 올려줘",
+      "아이디어를 정리하고 계획까지만 만들어줘",
+      "구현 끝났어. 빠진 엣지케이스를 조사해줘"
     ],
-    "websiteURL": "https://github.com/rnqhstmd/ttutak",
+    "websiteURL": "https://rnqhstmd.github.io/ttutak/",
     "brandColor": "#2563EB"
   }
 }

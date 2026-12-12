@@ -10,24 +10,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # 최근 버전 태그 이후 배포 경로 변경과 버전을 대조한다.
+          fetch-depth: 0
       - name: 정합성 린트
         run: bash scripts/lint-consistency.sh
-      - name: 기존 Ttutak 훅 회귀 테스트
-        run: bash tools/test-pre-tool-guard.sh
       - name: 훅 회귀 테스트
         run: bash scripts/hook-tests.sh
-      - name: Ttuk Ttak 이식 호환성 계약 테스트
-        run: python3 -m unittest discover -s tests -p "test_ttuk_*.py" -v
       - name: Codex 배포 리소스 검사
         run: python3 scripts/sync-codex-resources.py --check
-      - name: ralph 러너 테스트
-        run: bash scripts/test-gx-ralph.sh
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: 행동 테스트 러너 (mock)
-        run: bash scripts/test-behavior-tests.sh
   codex-contract:
+    env:
+      PYTHONUTF8: '1'
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest]
@@ -40,7 +34,44 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Windows Git Bash 경로
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ttukGitBin = Join-Path $env:ProgramFiles 'Git/bin'
+          $ttukGitBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - name: Codex 리소스 정합성
         run: python scripts/sync-codex-resources.py --check
       - name: Codex 오프라인 계약 테스트
         run: python -m unittest discover -s tests -p "test_codex_*.py" -v
+      - name: 보조 스킬 보호·복구·조회 회귀
+        run: python -m unittest discover -s tests -p "test_aux_*.py" -v
+      - name: 공통 진입·배포·지시문 예산
+        run: python -m unittest discover -s tests -p "test_work*.py" -v
+      - name: W 공동 착수
+        run: python -m unittest discover -s tests -p "test_team_work.py" -v
+      - name: 커밋·PR 검증 대상
+        run: python -m unittest discover -s tests -p "test_verification_target.py" -v
+      - name: 부분 커밋과 스테이징 복원
+        run: python -m unittest discover -s tests -p "test_partial_commit.py" -v
+      - name: 컨텍스트 인계·작업계획 정합성
+        run: python -m unittest discover -s tests -p "test_context_workflow.py" -v
+      - name: 공유 결정 이력의 제한 조회·Git 출처
+        run: python -m unittest discover -s tests -p "test_history*.py" -v
+      - name: 정책 근거·영향 분석 계약
+        run: python -m unittest discover -s tests -p "test_lens*.py" -v
+      - name: 영향 범위 테스트 선택
+        run: python -m unittest discover -s tests -p "test_test_plan.py" -v
+      - name: setup 설정 계약
+        run: python -m unittest discover -s tests -p "test_setup_contract.py" -v
+      # 아래 시각화 검사는 Windows에서도 돈다. npx.CMD 해석, 경로 구분자, LOCALAPPDATA 임시 폴더처럼
+      # Windows에서만 갈리는 경로가 있다(로컬 Windows 실측: 21개 파일 약 90초). 기능 그래프·뷰어 검사는 위
+      # setup-node(22, 내장 WebSocket)의 node를 쓰고, 뷰어의 브라우저 검사는 러너에 설치된 Chrome을 쓴다(없으면 건너뜀).
+      - name: 아키텍처 맵 스캔·분할·렌더·변경 표시
+        run: python -m unittest discover -s tests -p "test_arch_*.py" -v
+      - name: 시각화 IR·백엔드·폴백·문서 계약
+        run: python -m unittest discover -s tests -p "test_visualize_*.py" -v
+      - name: 기능 그래프 뷰어(Node)
+        run: python -m unittest discover -s tests -p "test_feature_graph.py" -v
+      - name: 커밋 제외 대상의 시각화 산출물
+        run: python -m unittest discover -s tests -p "test_commit_visualize_outputs.py" -v

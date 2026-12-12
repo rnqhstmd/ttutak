@@ -4,14 +4,14 @@
     "name": "rnqhstmd"
   },
   "metadata": {
-    "description": "Ttuk Ttak 개발 자동화 플러그인"
+    "description": "프로젝트 지식 관리와 TDD 개발·실행 검증·PR을 지원합니다. v4.0.0에서 개발 스킬을 진행 순서 대신 목표·제약·완료 기준으로 다시 썼습니다."
   },
   "plugins": [
     {
       "name": "ttuk-ttak",
       "source": "./",
-      "description": "Ttuk Ttak 개발 자동화 플러그인. PRD, 설계, 구현, 리뷰, PR까지 에이전트 팀이 처리합니다.",
-      "version": "2.0.0"
+      "description": "프로젝트 지식 관리와 TDD 개발·실행 검증·PR을 지원합니다. v4.0.0에서 개발 스킬을 진행 순서 대신 목표·제약·완료 기준으로 다시 썼습니다.",
+      "version": "4.1.0"
     }
   ]
 }

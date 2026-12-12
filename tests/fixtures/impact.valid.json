@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "view": "impact",
+  "locale": "ko-KR",
+  "title": "변경 영향 맵",
+  "nodes": [
+    {
+      "id": "ttuk-change-visualize-skill",
+      "kind": "change",
+      "label": "시각화 스킬을 추가한다",
+      "technical_label": "visualize",
+      "status": "verified",
+      "evidence": [
+        {
+          "file": ".claude/skills/visualize/SKILL.md",
+          "line": 2,
+          "kind": "artifact"
+        }
+      ]
+    },
+    {
+      "id": "ttuk-impact-dev-output",
+      "kind": "artifact",
+      "label": "작업별 시각화 산출물을 생성한다",
+      "technical_label": ".dev/{branch-slug}/visual/",
+      "status": "verified",
+      "evidence": [
+        {
+          "file": "docs/superpowers/specs/2026-09-17-gx-visualize-design.md",
+          "line": 19,
+          "kind": "design"
+        }
+      ]
+    },
+    {
+      "id": "ttuk-impact-pipeline",
+      "kind": "pipeline",
+      "label": "기존 개발 파이프라인은 시각화 실패와 분리된다",
+      "status": "review",
+      "evidence": [
+        {
+          "file": "docs/superpowers/specs/2026-09-17-gx-visualize-design.md",
+          "line": 7,
+          "kind": "design"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "ttuk-change-visualize-skill->ttuk-impact-dev-output",
+      "source": "ttuk-change-visualize-skill",
+      "target": "ttuk-impact-dev-output",
+      "relation": "adds"
+    },
+    {
+      "id": "ttuk-change-visualize-skill->ttuk-impact-pipeline",
+      "source": "ttuk-change-visualize-skill",
+      "target": "ttuk-impact-pipeline",
+      "relation": "does_not_block"
+    }
+  ],
+  "meta": {
+    "project": "ttuk-ttak",
+    "fixture": "task-6"
+  }
+}
